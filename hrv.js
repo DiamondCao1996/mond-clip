@@ -3,9 +3,18 @@
   const $ = id => document.getElementById(id);
   const SERVICE = '0000180f-0000-1000-8000-00805f9b34fb';
   const CHARACTERISTIC = '00002a19-0000-1000-8000-00805f9b34fb';
-  const unsupported = '这个浏览器不能连接蓝牙。可以用 Chrome 或 Edge 打开，或先点「体验示例数据」。';
-  const source = mode => mode === 'demo' ? '示例数据' : '设备数据';
-  const format = value => value == null ? '—' : value.toFixed(2);
+  const t = window.mondText;
+  const source = mode => t(mode === 'demo' ? 'sample' : 'device');
+  const locale = () => document.documentElement.lang;
+  const format = value => value == null ? '—' : value.toLocaleString(locale(), {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+  let statusKey, feedbackKey, feedbackMode;
+  function feedback(key, mode) {
+    feedbackKey = key;
+    feedbackMode = mode;
+    $('feedback').textContent = key ? t(key) + (mode ? ' · ' + source(mode) : '') : '';
+  }
   let session = null;
 
   // mond-causal-1.1 uses raw history, including rejected beats.
@@ -55,7 +64,10 @@
     const recent = events.slice(-48);
     const values = recent.map(e => e.value).filter(v => v !== null);
     $('trend').hidden = values.length < 2;
-    if ($('trend').hidden) return;
+    if ($('trend').hidden) {
+      $('interval').textContent = '';
+      return;
+    }
     const low = Math.min(...values), span = Math.max(1, Math.max(...values) - low);
     let path = '', move = true;
     recent.forEach(({value}, i) => {
@@ -67,24 +79,22 @@
       move = value === null;
     });
     $('curve').setAttribute('d', path);
-    $('interval').textContent = '近期脉搏间期 · 最近一次有效间期 ' + Math.round(values.at(-1)) + ' 毫秒';
+    $('interval').textContent = [t('interval'), Math.round(values.at(-1)), t('ms')].join(' ');
   }
 
   function compare(mode, rmssd) {
     const base = data[mode];
-    if (!base) return '安静坐一会儿，再保存静坐基线，方便以后比较。';
-    const label = source(mode) + '静坐基线 ' + format(base.rmssd) + ' 毫秒';
+    if (!base) return t('sit');
+    const label = source(mode) + ' · ' + [t('base'), format(base.rmssd), t('ms')].join(' ');
     if (rmssd === null) return label;
     const diff = (Math.round(rmssd * 100) - Math.round(base.rmssd * 100)) / 100;
-    const direction = diff > 0 ? '高' : '低';
-    const delta = direction + ' ' + format(Math.abs(diff)) + ' 毫秒';
-    if (Math.abs(diff) < 1) {
-      return label + '，当前 HRV 与基线接近' + (Math.abs(diff) < .005 ? '。' : '（' + delta + '）。');
-    }
-    return label + '，当前 HRV 比基线' + delta + '。';
+    const relation = t(Math.abs(diff) < 1 ? 'close' : diff > 0 ? 'higher' : 'lower');
+    const delta = diff ? ' (' + (diff > 0 ? '+' : '−') + format(Math.abs(diff)) + ' ' + t('ms') + ')' : '';
+    return label + ' · ' + relation + delta;
   }
 
   function render(message) {
+    statusKey = message;
     const s = session;
     const active = s && s.start != null;
     const demo = s?.mode === 'demo';
@@ -92,18 +102,15 @@
     const current = stats && !stats.stale ? stats : null;
     const rmssd = current?.rmssd ?? null;
     $('connect').disabled = !navigator.bluetooth || demo || (!!s && !active);
-    $('connect').textContent = active && !demo ? '断开连接' : '连接设备';
+    $('connect').textContent = t(active && !demo ? 'disconnect' : 'connect');
     $('demo').disabled = !!s && !demo;
-    $('demo').textContent = demo ? '停止体验' : '体验示例数据';
+    $('demo').textContent = t(demo ? 'stop' : 'demo');
     $('baseline').disabled = $('save').disabled = rmssd === null;
     $('pulse').textContent = format(current?.pulse);
     $('rmssd').textContent = format(rmssd);
-    if (active) {
-      const state = stats.stale ? '暂时没有新信号，请检查设备。'
-        : rmssd === null ? '正在收集，至少需要 1 分钟。' : '实时更新中';
-      message = source(s.mode) + ' · ' + state;
-    }
-    const status = message || (navigator.bluetooth ? '连接耳夹，或先体验示例数据。' : unsupported);
+    const status = active
+      ? source(s.mode) + ' · ' + t(stats.stale ? 'stale' : rmssd === null ? 'collecting' : 'updating')
+      : t(message || (navigator.bluetooth ? 'ready' : 'unsupported'));
     if ($('status').textContent !== status) $('status').textContent = status;
     $('comparison').textContent = active ? compare(s.mode, rmssd) : '';
     draw(current ? s.events : []);
@@ -119,16 +126,16 @@
       s.device.removeEventListener('gattserverdisconnected', lost);
       s.device.gatt.disconnect();
     }
-    $('feedback').textContent = '';
+    feedback();
     render(message);
   }
   function lost() {
-    stop('设备已断开，可以重新连接。');
+    stop('lost');
   }
 
   $('demo').onclick = () => {
     if (session) return stop();
-    $('feedback').textContent = '';
+    feedback();
     const s = session = {mode: 'demo', start: performance.now() - 210000, events: [], history: []};
     const sample = i => 850 + 44 * Math.sin(i * .43) + 19 * Math.cos(i * 1.7);
     let i = 0;
@@ -143,9 +150,9 @@
 
   $('connect').onclick = async () => {
     if (session) return stop();
-    $('feedback').textContent = '';
+    feedback();
     const s = session = {mode: 'sensor', events: [], history: []};
-    render('请选择 HeartRateMonitor 设备。');
+    render('select');
     try {
       const device = await navigator.bluetooth.requestDevice({
         filters: [{services: [SERVICE], namePrefix: 'HeartRateMonitor'}]
@@ -153,7 +160,7 @@
       if (session !== s) return;
       s.device = device;
       device.addEventListener('gattserverdisconnected', lost);
-      render('正在连接设备…');
+      render('connecting');
       const server = await device.gatt.connect();
       if (session !== s) return server.disconnect();
       const service = await server.getPrimaryService(SERVICE);
@@ -170,7 +177,7 @@
           const view = await characteristic.readValue();
           if (session !== s) return;
           if (!(view instanceof DataView) || view.byteLength !== 4) {
-            return stop('设备数据格式不符，请连接 MOND 耳夹。');
+            return stop('invalid');
           }
           const now = performance.now();
           if (ingest(s, view.getUint32(0, true) / 1000, now) ||
@@ -183,7 +190,7 @@
       poll();
     } catch (error) {
       if (session === s) stop(!s.device && error.name === 'NotFoundError'
-        ? '已取消选择，可以随时再试。' : '未能连接，请检查蓝牙和设备后重试。');
+        ? 'cancelled' : 'failed');
     }
   };
   window.addEventListener('pagehide', () => stop());
@@ -193,22 +200,22 @@
   function showRecords() {
     $('entries').replaceChildren();
     $('clear').hidden = !data.records.length;
-    if (!data.records.length) $('entries').textContent = '还没有保存的记录。';
+    if (!data.records.length) $('entries').textContent = t('empty');
     for (const item of data.records.slice(0, 10)) {
       const row = document.createElement('p');
-      row.append(new Date(item.date).toLocaleString('zh-CN') + ' · ' + source(item.mode),
-        document.createElement('br'), '脉搏 ' + format(item.pulse) + ' 次/分 · HRV ' + format(item.rmssd) + ' 毫秒');
+      row.append(new Date(item.date).toLocaleString(locale()) + ' · ' + source(item.mode),
+        document.createElement('br'), [t('pulse'), format(item.pulse), t('bpm'), '· HRV', format(item.rmssd), t('ms')].join(' '));
       $('entries').append(row);
     }
   }
-  function persist(next, message) {
+  function persist(next, message, mode) {
     try {
       localStorage.setItem(key, JSON.stringify(next));
       data = next;
       showRecords();
-      $('feedback').textContent = message;
+      feedback(message, mode);
     } catch {
-      $('feedback').textContent = '无法保存更改，请检查浏览器的存储权限和空间。';
+      feedback('writeError');
     }
   }
   function save(baseline) {
@@ -218,24 +225,29 @@
     const mode = session.mode;
     const item = {mode, date: Date.now(), pulse: stats.pulse, rmssd: stats.rmssd};
     if (baseline) {
-      persist({...data, [mode]: item}, '已保存静坐基线（' + source(mode) + '）。');
+      persist({...data, [mode]: item}, 'baseSaved', mode);
       render();
     } else {
-      persist({...data, records: [item, ...data.records]}, '本次记录已保存在浏览器里。');
+      persist({...data, records: [item, ...data.records]}, 'saved');
       $('records').open = true;
     }
   }
   $('baseline').onclick = () => save(true);
   $('save').onclick = () => save(false);
   $('clear').onclick = () => {
-    if (confirm('清空所有本地记录？静坐基线会保留。')) persist({...data, records: []}, '本地记录已清空。');
+    if (confirm(t('confirm'))) persist({...data, records: []}, 'cleared');
   };
   try {
     const stored = JSON.parse(localStorage.getItem(key));
     if (Array.isArray(stored?.records)) data = stored;
   } catch {
-    $('feedback').textContent = '暂时无法读取本地记录，仍可实时查看。';
+    feedback('readError');
   }
+  window.addEventListener('mondlanguage', () => {
+    showRecords();
+    feedback(feedbackKey, feedbackMode);
+    render(statusKey);
+  });
   showRecords();
   render();
 })();

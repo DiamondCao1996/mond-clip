@@ -6,88 +6,109 @@
   <link rel="icon" href="data:,">
   <title>MOND · 会呼吸的小耳夹</title>
   <link rel="stylesheet" href="style.css">
+  <script defer src="languages.js"></script>
+  <script defer src="site.js"></script>
   <script defer src="hrv.js"></script>
 </head>
 <body>
+<header id="top">
+  <a href="#top"><img class="logo" src="assets/mond-logo.png" alt="MOND"></a>
+  <nav>
+    <a href="#structure" data-t="structure"></a>
+    <a href="#book" data-t="assembly"></a>
+    <a href="#app" data-t="appNav"</a>
+    <a href="#hrv" data-t="heart"></a>
+  </nav>
+  <select id="language">
+    <option lang="zh" value="zh">中文</option>
+    <option lang="en" value="en">English</option>
+    <option lang="ko" value="ko">한국어</option>
+    <option lang="ja" value="ja">日本語</option>
+    <option lang="fr" value="fr">Français</option>
+    <option lang="sv" value="sv">Svenska</option>
+    <option lang="de" value="de">Deutsch</option>
+  </select>
+</header>
 <main>
-  <section class="hero" id="top" aria-labelledby="intro">
-    <header>
-      <a href="#top"><img class="logo" src="assets/mond-logo.png" alt="MOND"></a>
-      <nav><a href="#book">组装方式</a><a href="#app">MOND App</a><a href="#hrv">心跳</a></nav>
-    </header>
+  <section class="hero" aria-labelledby="intro">
     <div class="intro">
-      <h1 id="intro">会呼吸的小耳夹</h1>
-      <p>一只毛茸茸的小动物，轻轻夹在耳边。</p>
+      <h1 id="intro" data-t="hero"></h1>
+      <p data-t="subtitle"></p>
+      <a href="#structure" data-t="explore"></a>
     </div>
-    <figure>
-      <div class="stage">
-        <!-- Replace this image with the owner's product render. -->
-        <img class="pet" src="assets/placeholder.svg" alt="白色绒毛小动物耳夹示意图">
-        <i></i><i></i><i></i>
-      </div>
-      <figcaption>示意图 · 产品效果图待替换</figcaption>
-    </figure>
-    <a class="down" href="#book" aria-label="查看组装方式"></a>
+    <img class="portrait" src="assets/hero-wearing.jpg" width="1200" height="1500" data-alt="portrait" alt="">
   </section>
-
+  <section id="structure" aria-labelledby="structure-title">
+    <h2 id="structure-title" data-t="inside"></h2>
+    <p data-t="hint"></p>
+    <div class="diagram">
+      <img src="assets/structure-clean.jpg" width="1280" height="720" data-alt="diagram" alt="">
+    </div>
+    <div class="pills"></div>
+    <article id="detail" aria-live="polite" aria-atomic="true">
+      <h3></h3>
+      <strong></strong>
+      <p></p>
+    </article>
+  </section>
   <section id="book">
-    <h2>从一本书开始</h2>
-    <p>一页一页，把它组装起来。</p>
+    <h2 data-t="book"></h2>
+    <p data-t="pages"></p>
     <ol>
-      <li><img src="assets/book.svg" alt="摊开的书，书页上嵌着小零件">翻开书，找到零件</li>
-      <li><img src="assets/peel.svg" alt="从书页上揭起一枚芯片">依次取下 MPU、扬声器等零件</li>
-      <li><img src="assets/finish.svg" alt="装好的小动物耳夹">装好零件，戴在耳边</li>
+      <li><img src="assets/book.svg" alt=""><span data-t="step1"></span></li>
+      <li><img src="assets/peel.svg" alt=""><span data-t="step2"></span></li>
+      <li><img src="assets/finish.svg" alt=""><span data-t="step3"></span></li>
     </ol>
   </section>
   <section id="app">
     <svg viewBox="0 0 180 64" aria-hidden="true" width="156" fill="none" stroke="#547fc2" stroke-width="3" stroke-linecap="round">
       <path d="M6 31v2m12-5v8m12-13v18m12-26v34M54 6v52m12-46v40m12-30v20m12-15v10m12-8v6m12-12v18m12-25v32m12-30v28m12-21v14m12-10v6m12-4v2"/>
     </svg>
-    <h2>在 App 里，了解自己</h2>
-    <p>留一点时间，听听自己的感受。</p>
+    <h2 data-t="app"></h2>
+    <p data-t="pause"></p>
   </section>
   <section id="insights" aria-labelledby="insights-title">
-    <h2 id="insights-title">给自己的「读心术」</h2>
-    <p>今天压力有点大，还是有点累？</p>
+    <h2 id="insights-title" data-t="insights"></h2>
+    <p data-t="question"></p>
     <div class="glimpses">
       <div>
         <svg viewBox="0 0 56 56" aria-hidden="true">
           <circle cx="28" cy="28" r="21"/>
           <path d="M21 24v2m14-2v2M21 33q7 8 14 0"/>
         </svg>
-        <h3>给心情挑个颜色</h3>
-        <p>选个贴切的词，记下感受有多强。<br>也可以记一笔，今天运动了吗？<br>工作压力大吗？</p>
+        <h3 data-t="mood"></h3>
+        <p data-t="moodBody"></p>
       </div>
       <div>
         <svg viewBox="0 0 56 56" aria-hidden="true">
           <path d="M28 48C19 41 6 32 6 20a12 12 0 0 1 22-6 12 12 0 0 1 22 6c0 12-13 21-22 28Z"/>
           <path d="M12 27h9l4-8 6 16 4-8h9"/>
         </svg>
-        <h3>听听心跳的节奏</h3>
-        <p>连接传感器，看看脉搏。<br>把估算的心率变异性（HRV）<br>和自己静坐时的记录比一比。</p>
+        <h3 data-t="rhythm"></h3>
+        <p data-t="rhythmBody"></p>
       </div>
       <div>
         <svg viewBox="0 0 56 56" aria-hidden="true">
           <path d="M32 6a22 22 0 1 0 18 27A20 20 0 0 1 32 6Z"/>
           <path d="M43 9q0 8 7 8-7 0-7 8 0-8-7-8 7 0 7-8Z"/>
         </svg>
-        <h3>回看这一周</h3>
-        <p>记下工作压力的那几天，<br>夜里的 HRV 有什么不同？<br>哪些事耗电，哪些事让你充满电？</p>
+        <h3 data-t="week"></h3>
+        <p data-t="weekBody"></p>
       </div>
     </div>
-    <p class="note">压力和疲劳，要听你自己的感受。<br>这些记录只供自我观察，不能用于医疗诊断。</p>
+    <p class="note" data-t="note"></p>
   </section>
 
   <section id="hrv" aria-labelledby="hrv-title">
-    <h2 id="hrv-title">HRV 收集与实时显示</h2>
+    <h2 id="hrv-title" data-t="live"></h2>
     <div class="actions">
-      <button id="connect">连接设备</button>
-      <button id="demo">体验示例数据</button>
+      <button id="connect" data-t="connect"></button>
+      <button id="demo" data-t="demo"></button>
     </div>
     <p id="status" role="status"></p>
     <div class="metrics">
-      <div>脉搏<strong id="pulse">—</strong>次/分</div>
-      <div>HRV · RMSSD<strong id="rmssd">—</strong>毫秒</div>
+      <div><span data-t="pulse"></span><strong id="pulse">—</strong><span data-t="bpm"></span></div>
+      <div>HRV · RMSSD<strong id="rmssd">—</strong><span data-t="ms"></span></div>
     </div>
     <figure id="trend" hidden>
       <svg viewBox="0 0 600 112" preserveAspectRatio="none" aria-hidden="true">
@@ -97,57 +118,24 @@
     </figure>
     <p id="comparison"></p>
     <div class="actions">
-      <button id="baseline" disabled>保存静坐基线</button>
-      <button id="save" disabled>保存本次记录</button>
+      <button id="baseline" disabled data-t="baseline"></button>
+      <button id="save" disabled data-t="save"></button>
     </div>
     <p id="feedback" role="status"></p>
     <details id="records">
-      <summary>本地记录</summary>
+      <summary data-t="records"></summary>
       <div id="entries"></div>
-      <button id="clear" hidden>清空记录</button>
+      <button id="clear" hidden data-t="clear"></button>
     </details>
-    <p class="note">数据只保存在这台设备的浏览器里，只供自我观察，不能用于医疗诊断。</p>
+    <p class="note" data-t="privacy"></p>
   </section>
 
   <section id="practice" aria-labelledby="practice-title">
-    <h2 id="practice-title">一起歇一会儿</h2>
-    <p>挑一个练习，按自己的节奏来。</p>
-    <div class="exercises">
-      <details>
-        <summary>小小暂停</summary>
-        <p>把视线从屏幕上移开，松松肩膀。<br>自然地呼吸，想停的时候就停。</p>
-      </details>
-      <details>
-        <summary>五指呼吸</summary>
-        <p>摊开手，用另一只手的食指描一描轮廓。<br>沿着手指向上吸气，向下呼气。<br>慢慢描过其余手指，再回到平常的呼吸。</p>
-      </details>
-      <details>
-        <summary>盒式呼吸</summary>
-        <p>用鼻子吸气 4 秒，停 4 秒。<br>用嘴慢慢呼气 4 秒，再停 4 秒。<br>如果不舒服，随时回到自然呼吸。</p>
-      </details>
-      <details>
-        <summary>渐进式肌肉放松</summary>
-        <p>从额头到脚，一次选一个部位。<br>吸气时轻轻收紧 5 秒，呼气时慢慢松开。<br>感受一下松紧的变化，再换个部位。</p>
-      </details>
-      <details>
-        <summary>五感锚定</summary>
-        <p>看 5 样东西，留意身体的 4 处接触。<br>听听 3 种声音，闻闻 2 种气味。<br>留意嘴里的 1 种味道，或感受呼吸。<br>不用找齐，哪一步都可以跳过。</p>
-      </details>
-      <details>
-        <summary>STOP · 留一个停顿</summary>
-        <p>先放下手里的事，按舒服的节奏呼吸。<br>看看四周，留意身体、感受和念头。<br>接下来，怎么做能照顾到自己和在意的事？</p>
-      </details>
-      <details>
-        <summary>情绪急救 · 内在安全空间</summary>
-        <p>用 1 到 5 滴水表示现在有多难受。<br>想象一朵云，给它涂上此刻心情的颜色。<br>它有多大？摸起来怎样？<br>再数一次，现在是几滴水？</p>
-      </details>
-      <details>
-        <summary>FOREST · 森林</summary>
-        <p>想象自己是一棵树，双脚在土里扎了根。<br>把心情画成一片树叶，给它取个名字。<br>告诉自己，每片叶子都可以留在这里。</p>
-      </details>
-    </div>
+    <h2 id="practice-title" data-t="practice"></h2>
+    <p data-t="choose"></p>
+    <div class="exercises"></div>
   </section>
 </main>
-<footer>MOND</footer>
+<footer><a href="#top">MOND · <span data-t="top"></span> ↑</a></footer>
 </body>
 </html>
