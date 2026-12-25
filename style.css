@@ -16,7 +16,8 @@ h1{font-size:clamp(36px,4.2vw,58px)}
 :lang(zh) h1{font-size:clamp(34px,4.2vw,60px)}
 h2{font-size:clamp(28px,3vw,40px)}
 p{margin-top:14px;color:#475b72;font-size:18px;text-wrap:pretty}
-.intro p{font-size:clamp(17px,1.55vw,22px)}
+h1 span{white-space:nowrap}
+.intro p{text-wrap:balance;font-size:clamp(17px,1.55vw,22px)}
 .intro a{display:inline-flex;align-items:center;gap:14px;margin-top:30px;background:#345d90;color:white;border-radius:30px;padding:11px 22px}
 .intro a:after{content:"↓"}
 .intro a:hover{background:#244571}

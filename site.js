@@ -12,7 +12,9 @@
   // Source coordinates on the 1280 × 720 drawing, in reading order.
   const positions = [[260,512],[548,157],[668,146],[638,555],[1016,278],[1028,417],[1020,557]];
   let selected = 0;
-  const controls = positions.map(([x,y], index) => {
+  const diagram = document.querySelector('#structure .diagram');
+  const pills = document.querySelector('#structure .pills');
+  const controls = (diagram && pills ? positions : []).map(([x,y], index) => {
     const pin = document.createElement('button');
     pin.className = 'pin';
     pin.style.left = x / 1280 * 100 + '%';
@@ -25,11 +27,12 @@
         showPart();
       };
     }
-    document.querySelector('.diagram').append(pin);
-    document.querySelector('.pills').append(pill);
+    diagram.append(pin);
+    pills.append(pill);
     return [pin,pill];
   });
   function showPart() {
+    if (!controls.length || !document.querySelector('#detail')) return;
     controls.forEach(([pin,pill], i) => {
       const [short,title] = t('parts')[i];
       pin.setAttribute('aria-label',title);
@@ -52,6 +55,13 @@
     document.documentElement.lang = code;
     document.title = 'MOND · ' + t('hero');
     document.querySelectorAll('[data-t]').forEach(node => node.textContent = t(node.dataset.t));
+    // Keep 心跳 together without changing the translated title or its accessible text.
+    if (code === 'zh') {
+      const [before, after] = t('hero').split('心跳');
+      const word = document.createElement('span');
+      word.textContent = '心跳';
+      document.querySelector('#intro').replaceChildren(before, word, after);
+    }
     document.querySelectorAll('[data-alt]').forEach(node => node.alt = t(node.dataset.alt));
     selector.setAttribute('aria-label',t('language'));
     exercises.forEach((item,i) => {
